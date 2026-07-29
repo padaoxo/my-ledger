@@ -3,192 +3,327 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>極簡雲端記帳本</title>
+  <title>家計簿 - 日式雲端記帳</title>
+  <!-- Chart.js 圖表庫 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --primary-color: #4f46e5;
-      --bg-color: #f8fafc;
-      --card-bg: #ffffff;
-      --text-main: #0f172a;
-      --danger: #ef4444;
-      --success: #10b981;
+      --bg-color: #f7f5f0;        /* 暖米白背景 */
+      --card-bg: #ffffff;        /* 純白卡片 */
+      --text-main: #4a4643;      /* 深木灰字體 */
+      --text-sub: #8c857b;       /* 淺灰褐字體 */
+      --primary: #7d8b75;        /* 抹茶綠主色 */
+      --primary-hover: #687561;
+      --expense: #c86d61;        /* 赭紅（支出） */
+      --income: #5b8296;         /* 靛藍（收入） */
+      --border: #e8e4dc;         /* 淺木色邊框 */
+      --radius: 12px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg-color);
       color: var(--text-main);
-      padding: 16px;
+      padding: 20px 12px;
       display: flex;
       justify-content: center;
     }
 
     .app-container {
       width: 100%;
-      max-width: 480px; /* 手機優先極簡設計 */
-      background: var(--card-bg);
-      padding: 24px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
-    }
-
-    h1 {
-      font-size: 1.25rem;
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    /* 總結卡片 */
-    .summary-card {
-      background: #f1f5f9;
-      padding: 16px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-
-    .summary-card .label {
-      font-size: 0.875rem;
-      color: #64748b;
-    }
-
-    .summary-card .total-amount {
-      font-size: 1.75rem;
-      font-weight: bold;
-      margin-top: 4px;
-    }
-
-    /* 表單樣式 */
-    .form-group {
+      max-width: 520px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 16px;
+    }
+
+    /* 標題與月份選擇器 */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .header h1 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--text-main);
+    }
+
+    .month-picker input {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* 卡片共通樣式 */
+    .card {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+
+    /* 本月總覽 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .summary-item .label {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .summary-item .val {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    /* 快捷鍵區域 */
+    .quick-section {
+      margin-bottom: 12px;
+    }
+
+    .quick-title {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-btn {
+      background: var(--bg-color);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 16px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tag-btn:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* 輸入表單 */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid.full {
+      grid-template-columns: 1fr;
     }
 
     input, select, button {
       width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 1rem;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: var(--bg-color);
       outline: none;
     }
 
     input:focus, select:focus {
-      border-color: var(--primary-color);
+      border-color: var(--primary);
+      background: #fff;
     }
 
-    button {
-      background-color: var(--primary-color);
+    .submit-btn {
+      background: var(--primary);
       color: white;
       border: none;
       font-weight: 600;
       cursor: pointer;
+      border-radius: 8px;
+      padding: 12px;
       transition: background 0.2s;
     }
 
-    button:hover {
-      opacity: 0.95;
+    .submit-btn:hover {
+      background: var(--primary-hover);
     }
 
-    /* 列表樣式 */
-    .list-title {
-      font-size: 1rem;
-      margin-bottom: 12px;
-      color: #475569;
+    /* 圖表區域 */
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-height: 220px;
+      display: flex;
+      justify-content: center;
     }
 
+    /* 明細列表 */
     .record-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .record-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px;
-      border: 1px solid #f1f5f9;
-      background: #fafafa;
+      padding: 10px 12px;
+      background: var(--bg-color);
       border-radius: 8px;
+      font-size: 0.9rem;
     }
 
-    .record-item .item-info {
+    .item-left {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
-    .record-item .item-title {
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-
-    .record-item .item-date {
+    .item-category {
+      background: #e2ded4;
       font-size: 0.75rem;
-      color: #94a3b8;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: var(--text-main);
     }
 
-    .record-item .item-amount {
-      font-weight: bold;
-      font-size: 1rem;
+    .item-date {
+      font-size: 0.75rem;
+      color: var(--text-sub);
     }
 
-    .expense { color: var(--danger); }
-    .income { color: var(--success); }
+    .expense { color: var(--expense); font-weight: 600; }
+    .income { color: var(--income); font-weight: 600; }
 
     .delete-btn {
       background: none;
       border: none;
-      color: #cbd5e1;
+      color: #bbb;
       cursor: pointer;
-      padding: 4px 8px;
-      font-size: 1rem;
-      margin-left: 8px;
+      padding: 2px 6px;
+      margin-left: 6px;
+      font-size: 0.9rem;
       width: auto;
     }
 
     .delete-btn:hover {
-      color: var(--danger);
+      color: var(--expense);
     }
   </style>
 </head>
 <body>
 
 <div class="app-container">
-  <h1>☁️ 雲端同步記帳本</h1>
-
-  <!-- 本月結餘總覽 -->
-  <div class="summary-card">
-    <div class="label">本月結餘</div>
-    <div class="total-amount" id="total-balance">$0</div>
+  
+  <!-- 頁首與月份選擇 -->
+  <div class="header">
+    <h1>帳簿・家計簿</h1>
+    <div class="month-picker">
+      <input type="month" id="month-select">
+    </div>
   </div>
 
-  <!-- 輸入表單 -->
-  <form id="ledger-form" class="form-group">
-    <input type="text" id="desc" placeholder="項目名稱 (例如: 早餐、薪水)" required>
-    <input type="number" id="amount" placeholder="金額" step="any" required>
-    <select id="type">
-      <option value="expense">支出 (-)</option>
-      <option value="income">收入 (+)</option>
-    </select>
-    <button type="submit">新增紀錄</button>
-  </form>
+  <!-- 本月統計總覽 -->
+  <div class="card summary-grid">
+    <div class="summary-item">
+      <div class="label">收入</div>
+      <div class="val income" id="sum-income">$0</div>
+    </div>
+    <div class="summary-item">
+      <div class="label">支出</div>
+      <div class="val expense" id="sum-expense">$0</div>
+    </div>
+    <div class="summary-item">
+      <div class="label">結餘</div>
+      <div class="val" id="sum-balance" style="color: var(--text-main);">$0</div>
+    </div>
+  </div>
 
-  <!-- 明細列表 -->
-  <div class="list-title">交易明細 (即時同步中)</div>
-  <ul id="record-list" class="record-list"></ul>
+  <!-- 新增紀錄卡片 -->
+ <div class="quick-tags">
+
+  <!-- 新增你常用的項目 -->
+  <button class="tag-btn" data-desc="🍱 Lunch" data-amount="40" data-cat="外食" data-type="expense">Lunch $40</button>
+  <button class="tag-btn" data-desc="🚇 37M" data-amount="4.6" data-cat="交通" data-type="expense">37M $4.6</button>
+  <button class="tag-btn" data-desc="🚇 MTR" data-amount="0" data-cat="交通" data-type="expense">MTR $0</button>
+  <button class="tag-btn" data-desc="🛒 百佳/惠康" data-amount="150" data-cat="食材" data-type="expense">超市 $150</button>
+  <button class="tag-btn" data-desc="📱 電話費" data-amount="128" data-cat="居住" data-type="expense">電話費 $128</button>
+  
+  <!-- 收入類快捷按鈕 -->
+  <button class="tag-btn" data-desc="💰 薪水" data-amount="15200" data-cat="收入" data-type="income">薪水</button>
 </div>
 
-<!-- 引入 Firebase SDK (Modular v10) -->
+    <!-- 表單 -->
+    <form id="ledger-form">
+      <div class="form-grid">
+        <input type="text" id="desc" placeholder="項目 (例如: 咖啡)" required>
+        <input type="number" id="amount" placeholder="金額" step="any" required>
+      </div>
+      <div class="form-grid">
+        <select id="category">
+          <option value="外食">🍱 外食</option>
+          <option value="食材">🛒 食材</option>
+          <option value="交通">🚆 交通</option>
+          <option value="購物">🛍️ 購物</option>
+          <option value="娛樂">🎮 娛樂</option>
+          <option value="居住">🏠 居住/固定</option>
+          <option value="其他">📦 其他</option>
+          <option value="收入">💰 收入</option>
+        </select>
+        <select id="type">
+          <option value="expense">支出 (-)</option>
+          <option value="income">收入 (+)</option>
+        </select>
+      </div>
+      <button type="submit" class="submit-btn">記錄一筆</button>
+    </form>
+  </div>
+
+  <!-- 圖表分析 -->
+  <div class="card">
+    <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text-sub);">📊 支出分類分析</div>
+    <div class="chart-container">
+      <canvas id="expenseChart"></canvas>
+    </div>
+  </div>
+
+  <!-- 明細列表 -->
+  <div class="card">
+    <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text-sub);">📜 交易明細</div>
+    <ul id="record-list" class="record-list"></ul>
+  </div>
+
+</div>
+
+<!-- Firebase SDK -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import { 
@@ -206,86 +341,165 @@
     measurementId: "G-QN504EDVC5"
   };
 
-  // 初始化 Firebase
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const recordsRef = collection(db, "records");
 
+  // DOM 元素
   const form = document.getElementById('ledger-form');
   const recordList = document.getElementById('record-list');
-  const totalBalance = document.getElementById('total-balance');
+  const monthSelect = document.getElementById('month-select');
+  const sumIncome = document.getElementById('sum-income');
+  const sumExpense = document.getElementById('sum-expense');
+  const sumBalance = document.getElementById('sum-balance');
 
-  // 1. 即時監聽資料庫 (onSnapshot)：任何裝置更新，此處會即時反映
+  // 設定當前年月為預設值 (YYYY-MM)
+  const today = new Date();
+  const currentMonthStr = today.toISOString().slice(0, 7);
+  monthSelect.value = currentMonthStr;
+
+  let allRecords = [];
+  let myChart = null;
+
+  // 初始化 Chart.js 圓餅圖
+  const ctx = document.getElementById('expenseChart').getContext('2d');
+  function initChart() {
+    myChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: [],
+        datasets: [{
+          data: [],
+          backgroundColor: ['#c86d61', '#e2a07d', '#e6c594', '#7d8b75', '#5b8296', '#8a7968', '#b5b0a1'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
+        }
+      }
+    });
+  }
+  initChart();
+
+  // 實時監聽 Firebase 資料
   const q = query(recordsRef, orderBy("createdAt", "desc"));
   onSnapshot(q, (snapshot) => {
-    recordList.innerHTML = '';
-    let total = 0;
-
+    allRecords = [];
     snapshot.forEach((docSnapshot) => {
       const data = docSnapshot.data();
-      const id = docSnapshot.id;
+      allRecords.push({
+        id: docSnapshot.id,
+        ...data,
+        dateObj: data.createdAt ? data.createdAt.toDate() : new Date()
+      });
+    });
+    renderUI();
+  });
 
-      // 計算總金額
+  // 根據選擇的月份過濾並渲染畫面
+  function renderUI() {
+    const selectedMonth = monthSelect.value; // YYYY-MM
+    recordList.innerHTML = '';
+
+    let incSum = 0;
+    let expSum = 0;
+    const catMap = {};
+
+    // 篩選出該月份的紀錄
+    const filteredRecords = allRecords.filter(r => {
+      const rMonth = r.dateObj.toISOString().slice(0, 7);
+      return rMonth === selectedMonth;
+    });
+
+    filteredRecords.forEach(data => {
       if (data.type === 'expense') {
-        total -= data.amount;
+        expSum += data.amount;
+        catMap[data.category] = (catMap[data.category] || 0) + data.amount;
       } else {
-        total += data.amount;
+        incSum += data.amount;
       }
 
-      // 格式化日期
-      const dateStr = data.createdAt ? new Date(data.createdAt.toDate()).toLocaleDateString('zh-TW', {
-        month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
-      }) : '剛才';
+      // 日期格式化
+      const dateStr = `${data.dateObj.getMonth() + 1}/${data.dateObj.getDate()}`;
 
       // 渲染列表
       const li = document.createElement('li');
       li.className = 'record-item';
       li.innerHTML = `
-        <div class="item-info">
-          <span class="item-title">${data.desc}</span>
-          <span class="item-date">${dateStr}</span>
+        <div class="item-left">
+          <span class="item-category">${data.category || '未分類'}</span>
+          <div>
+            <div>${data.desc}</div>
+            <div class="item-date">${dateStr}</div>
+          </div>
         </div>
-        <div style="display: flex; align-items: center;">
-          <span class="item-amount ${data.type}">
+        <div style="display:flex; align-items:center;">
+          <span class="${data.type}">
             ${data.type === 'expense' ? '-' : '+'}$${data.amount}
           </span>
-          <button class="delete-btn" data-id="${id}">✕</button>
+          <button class="delete-btn" data-id="${data.id}">✕</button>
         </div>
       `;
       recordList.appendChild(li);
     });
 
-    // 更新結餘顯示
-    totalBalance.textContent = `$${total.toLocaleString()}`;
-    totalBalance.style.color = total >= 0 ? '#10b981' : '#ef4444';
+    // 更新頂部總覽數字
+    sumIncome.textContent = `+$${incSum.toLocaleString()}`;
+    sumExpense.textContent = `-$${expSum.toLocaleString()}`;
+    const bal = incSum - expSum;
+    sumBalance.textContent = `$${bal.toLocaleString()}`;
+
+    // 更新圓餅圖
+    myChart.data.labels = Object.keys(catMap);
+    myChart.data.datasets[0].data = Object.values(catMap);
+    myChart.update();
+  }
+
+  // 切換月份事件
+  monthSelect.addEventListener('change', renderUI);
+
+  // 快捷按鈕點擊事件
+  document.querySelectorAll('.tag-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('desc').value = btn.dataset.desc;
+      document.getElementById('amount').value = btn.dataset.amount;
+      document.getElementById('category').value = btn.dataset.cat;
+      document.getElementById('type').value = btn.dataset.type;
+    });
   });
 
-  // 2. 新增帳目
+  // 新增紀錄
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const desc = document.getElementById('desc').value;
     const amount = parseFloat(document.getElementById('amount').value);
+    const category = document.getElementById('category').value;
     const type = document.getElementById('type').value;
 
     try {
       await addDoc(recordsRef, {
         desc,
         amount,
+        category,
         type,
         createdAt: new Date()
       });
       form.reset();
-    } catch (error) {
-      console.error("新增失敗:", error);
-      alert("新增失敗，請檢查網路連線或 Firebase 設定");
+    } catch (err) {
+      alert("儲存失敗：" + err.message);
     }
   });
 
-  // 3. 刪除帳目
+  // 刪除紀錄
   recordList.addEventListener('click', async (e) => {
     if (e.target.classList.contains('delete-btn')) {
-      const id = e.target.getAttribute('data-id');
-      if (confirm('確定要刪除這筆紀錄嗎？')) {
+      const id = e.target.dataset.id;
+      if (confirm("確定刪除此筆明細？")) {
         await deleteDoc(doc(db, "records", id));
       }
     }
