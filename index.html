@@ -30,7 +30,7 @@
     body {
       background-color: var(--bg-color);
       color: var(--text-main);
-      padding: 12px 8px; /* 縮減邊距，避免手機螢幕過窄 */
+      padding: 12px 8px;
       display: flex;
       justify-content: center;
     }
@@ -40,7 +40,7 @@
       max-width: 500px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     /* 頁首 */
@@ -52,7 +52,7 @@
     }
 
     .header h1 {
-      font-size: 1.2rem;
+      font-size: 1.4rem;
       font-weight: 600;
       color: var(--text-main);
     }
@@ -61,16 +61,16 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 6px 10px;
+      padding: 6px 12px;
       border-radius: 20px;
-      font-size: 0.85rem;
+      font-size: 0.95rem;
       outline: none;
     }
 
     /* 卡片共通樣式 */
     .card {
       background: var(--card-bg);
-      padding: 16px 14px; /* 縮減卡片內邊距 */
+      padding: 18px 16px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
       box-shadow: 0 2px 8px rgba(0,0,0,0.02);
@@ -85,13 +85,13 @@
     }
 
     .summary-item .label {
-      font-size: 0.75rem;
+      font-size: 0.85rem;
       color: var(--text-sub);
-      margin-bottom: 2px;
+      margin-bottom: 4px;
     }
 
     .summary-item .val {
-      font-size: 0.95rem; /* 微調字體避免手機數字太長破版 */
+      font-size: 1.1rem;
       font-weight: 600;
       word-break: break-all;
     }
@@ -102,7 +102,7 @@
     }
 
     .quick-title {
-      font-size: 0.8rem;
+      font-size: 0.9rem;
       color: var(--text-sub);
       margin-bottom: 8px;
     }
@@ -110,18 +110,18 @@
     .quick-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
     }
 
     .tag-btn {
       background: var(--bg-color);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 6px 10px;
-      border-radius: 16px;
-      font-size: 0.8rem;
+      padding: 8px 12px;
+      border-radius: 18px;
+      font-size: 0.9rem;
       cursor: pointer;
-      white-space: nowrap; /* 避免文字換行破版 */
+      white-space: nowrap;
     }
 
     .tag-btn:hover {
@@ -129,24 +129,24 @@
       color: white;
     }
 
-    /* 輸入表單 (手機自動變成單欄排列) */
+    /* 輸入表單 */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
     input, select, button {
       width: 100%;
-      padding: 10px;
+      padding: 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 1rem;
       color: var(--text-main);
       background: var(--bg-color);
       outline: none;
-      -webkit-appearance: none; /* 修復 iOS 預設按鈕陰影 */
+      -webkit-appearance: none;
     }
 
     input:focus, select:focus {
@@ -161,7 +161,8 @@
       font-weight: 600;
       cursor: pointer;
       border-radius: 8px;
-      padding: 12px;
+      padding: 14px;
+      font-size: 1.05rem;
       margin-top: 4px;
     }
 
@@ -169,7 +170,7 @@
     .chart-container {
       position: relative;
       width: 100%;
-      height: 200px; /* 固定圖表高度避免手機被無限拉長 */
+      height: 220px;
       display: flex;
       justify-content: center;
     }
@@ -179,37 +180,37 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .record-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px;
+      padding: 12px;
       background: var(--bg-color);
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.95rem;
     }
 
     .item-left {
       display: flex;
       align-items: center;
-      gap: 8px;
-      overflow: hidden; /* 防止文字太長塞爆 */
+      gap: 10px;
+      overflow: hidden;
     }
 
     .item-category {
       background: #e2ded4;
-      font-size: 0.7rem;
-      padding: 2px 6px;
+      font-size: 0.8rem;
+      padding: 3px 8px;
       border-radius: 4px;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .item-date {
-      font-size: 0.7rem;
+      font-size: 0.75rem;
       color: var(--text-sub);
     }
 
@@ -221,22 +222,15 @@
       border: none;
       color: #bbb;
       cursor: pointer;
-      padding: 2px 6px;
-      margin-left: 6px;
-      font-size: 0.9rem;
+      padding: 2px 8px;
+      margin-left: 8px;
+      font-size: 1rem;
       width: auto;
     }
 
-    /* 📱 手機專屬響應式優化（螢幕寬度小於 400px 時） */
     @media (max-width: 400px) {
       .form-grid {
-        grid-template-columns: 1fr; /* 輸入框改為單欄，避免太窄 */
-      }
-      .header h1 {
-        font-size: 1.1rem;
-      }
-      .summary-item .val {
-        font-size: 0.85rem;
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -245,7 +239,7 @@
 
 <div class="app-container">
   
-  <!-- 頁首與月份選擇 -->
+  <!-- 1. 頁首與月份選擇 -->
   <div class="header">
     <h1>帳簿・家計簿</h1>
     <div class="month-picker">
@@ -253,15 +247,15 @@
     </div>
   </div>
 
-  <!-- 本月統計總覽 -->
+  <!-- 2. 本月統計總覽 -->
   <div class="card summary-grid">
     <div class="summary-item">
       <div class="label">收入</div>
-      <div class="val income" id="sum-income">$0</div>
+      <div class="val income" id="sum-income">+$0</div>
     </div>
     <div class="summary-item">
       <div class="label">支出</div>
-      <div class="val expense" id="sum-expense">$0</div>
+      <div class="val expense" id="sum-expense">-$0</div>
     </div>
     <div class="summary-item">
       <div class="label">結餘</div>
@@ -269,19 +263,19 @@
     </div>
   </div>
 
-  <!-- 新增紀錄卡片 -->
- <div class="quick-tags">
-
-  <!-- 新增你常用的項目 -->
-  <button class="tag-btn" data-desc="🍱 Lunch" data-amount="40" data-cat="外食" data-type="expense">Lunch $40</button>
-  <button class="tag-btn" data-desc="🚇 37M" data-amount="4.6" data-cat="交通" data-type="expense">37M $4.6</button>
-  <button class="tag-btn" data-desc="🚇 MTR" data-amount="0" data-cat="交通" data-type="expense">MTR $0</button>
-  <button class="tag-btn" data-desc="🛒 百佳/惠康" data-amount="150" data-cat="食材" data-type="expense">超市 $150</button>
-  <button class="tag-btn" data-desc="📱 電話費" data-amount="128" data-cat="居住" data-type="expense">電話費 $128</button>
-  
-  <!-- 收入類快捷按鈕 -->
-  <button class="tag-btn" data-desc="💰 薪水" data-amount="15200" data-cat="收入" data-type="income">薪水</button>
-</div>
+  <!-- 3. 中間：新增紀錄卡片（快捷鍵 + 輸入框） -->
+  <div class="card">
+    <!-- 快捷按鈕區 -->
+    <div class="quick-section">
+      <div class="quick-title">⚡ 常用快捷輸入</div>
+      <div class="quick-tags">
+        <button class="tag-btn" data-desc="🚆 37M" data-amount="4.6" data-cat="交通" data-type="expense">37M $4.6</button>
+        <button class="tag-btn" data-desc="🍱 Lunch" data-amount="120" data-cat="外食" data-type="expense">午餐 $120</button>
+        <button class="tag-btn" data-desc="🚆 MTR" data-amount="0" data-cat="交通" data-type="expense">MTR $0</button>
+        <button class="tag-btn" data-desc="🛒 超市" data-amount="200" data-cat="食材" data-type="expense">超市 $200</button>
+        <button class="tag-btn" data-desc="💰 薪水" data-amount="30000" data-cat="收入" data-type="income">薪水</button>
+      </div>
+    </div>
 
     <!-- 表單 -->
     <form id="ledger-form">
@@ -309,18 +303,18 @@
     </form>
   </div>
 
-  <!-- 圖表分析 -->
+  <!-- 4. 下方：支出與交易明細 -->
   <div class="card">
-    <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text-sub);">📊 支出分類分析</div>
+    <div style="font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; color: var(--text-sub);">📜 支出與交易明細</div>
+    <ul id="record-list" class="record-list"></ul>
+  </div>
+
+  <!-- 5. 最底部：圖表分析 -->
+  <div class="card">
+    <div style="font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; color: var(--text-sub);">📊 支出分類分析</div>
     <div class="chart-container">
       <canvas id="expenseChart"></canvas>
     </div>
-  </div>
-
-  <!-- 明細列表 -->
-  <div class="card">
-    <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text-sub);">📜 交易明細</div>
-    <ul id="record-list" class="record-list"></ul>
   </div>
 
 </div>
@@ -355,7 +349,7 @@
   const sumExpense = document.getElementById('sum-expense');
   const sumBalance = document.getElementById('sum-balance');
 
-  // 設定當前年月為預設值 (YYYY-MM)
+  // 設定當前年月為預設值
   const today = new Date();
   const currentMonthStr = today.toISOString().slice(0, 7);
   monthSelect.value = currentMonthStr;
@@ -405,14 +399,13 @@
 
   // 根據選擇的月份過濾並渲染畫面
   function renderUI() {
-    const selectedMonth = monthSelect.value; // YYYY-MM
+    const selectedMonth = monthSelect.value;
     recordList.innerHTML = '';
 
     let incSum = 0;
     let expSum = 0;
     const catMap = {};
 
-    // 篩選出該月份的紀錄
     const filteredRecords = allRecords.filter(r => {
       const rMonth = r.dateObj.toISOString().slice(0, 7);
       return rMonth === selectedMonth;
@@ -426,10 +419,8 @@
         incSum += data.amount;
       }
 
-      // 日期格式化
       const dateStr = `${data.dateObj.getMonth() + 1}/${data.dateObj.getDate()}`;
 
-      // 渲染列表
       const li = document.createElement('li');
       li.className = 'record-item';
       li.innerHTML = `
@@ -450,19 +441,16 @@
       recordList.appendChild(li);
     });
 
-    // 更新頂部總覽數字
     sumIncome.textContent = `+$${incSum.toLocaleString()}`;
     sumExpense.textContent = `-$${expSum.toLocaleString()}`;
     const bal = incSum - expSum;
     sumBalance.textContent = `$${bal.toLocaleString()}`;
 
-    // 更新圓餅圖
     myChart.data.labels = Object.keys(catMap);
     myChart.data.datasets[0].data = Object.values(catMap);
     myChart.update();
   }
 
-  // 切換月份事件
   monthSelect.addEventListener('change', renderUI);
 
   // 快捷按鈕點擊事件
