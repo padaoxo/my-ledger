@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>極簡雲端記帳本</title>
+  <style>
+    :root {
+      --primary-color: #4f46e5;
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px; /* 手機優先極簡設計 */
+      background: var(--card-bg);
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    /* 總結卡片 */
+    .summary-card {
+      background: #f1f5f9;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .summary-card .label {
+      font-size: 0.875rem;
+      color: #64748b;
+    }
+
+    .summary-card .total-amount {
+      font-size: 1.75rem;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    /* 表單樣式 */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary-color);
+    }
+
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.95;
+    }
+
+    /* 列表樣式 */
+    .list-title {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: #475569;
+    }
+
+    .record-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid #f1f5f9;
+      background: #fafafa;
+      border-radius: 8px;
+    }
+
+    .record-item .item-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .record-item .item-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .record-item .item-date {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .record-item .item-amount {
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .expense { color: var(--danger); }
+    .income { color: var(--success); }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-size: 1rem;
+      margin-left: 8px;
+      width: auto;
+    }
+
+    .delete-btn:hover {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <h1>☁️ 雲端同步記帳本</h1>
+
+  <!-- 本月結餘總覽 -->
+  <div class="summary-card">
+    <div class="label">本月結餘</div>
+    <div class="total-amount" id="total-balance">$0</div>
+  </div>
+
+  <!-- 輸入表單 -->
+  <form id="ledger-form" class="form-group">
+    <input type="text" id="desc" placeholder="項目名稱 (例如: 早餐、薪水)" required>
+    <input type="number" id="amount" placeholder="金額" step="any" required>
+    <select id="type">
+      <option value="expense">支出 (-)</option>
+      <option value="income">收入 (+)</option>
+    </select>
+    <button type="submit">新增紀錄</button>
+  </form>
+
+  <!-- 明細列表 -->
+  <div class="list-title">交易明細 (即時同步中)</div>
+  <ul id="record-list" class="record-list"></ul>
+</div>
+
+<!-- 引入 Firebase SDK (Modular v10) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { 
+    getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, query, orderBy 
+  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  // ⚠️ 請填入你的 Firebase 設定資訊
+  const firebaseConfig = {
+    apiKey: "AIzaSyCx68LFFK_BCzMvpFcwf-QV37qbKX9UmaE",
+    authDomain: "money-139ec.firebaseapp.com",
+    projectId: "money-139ec",
+    storageBucket: "money-139ec.firebasestorage.app",
+    messagingSenderId: "237167550536",
+    appId: "1:237167550536:web:0e42a5ed43ca189ad6387d",
+    measurementId: "G-QN504EDVC5"
+  };
+
+  // 初始化 Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const recordsRef = collection(db, "records");
+
+  const form = document.getElementById('ledger-form');
+  const recordList = document.getElementById('record-list');
+  const totalBalance = document.getElementById('total-balance');
+
+  // 1. 即時監聽資料庫 (onSnapshot)：任何裝置更新，此處會即時反映
+  const q = query(recordsRef, orderBy("createdAt", "desc"));
+  onSnapshot(q, (snapshot) => {
+    recordList.innerHTML = '';
+    let total = 0;
+
+    snapshot.forEach((docSnapshot) => {
+      const data = docSnapshot.data();
+      const id = docSnapshot.id;
+
+      // 計算總金額
+      if (data.type === 'expense') {
+        total -= data.amount;
+      } else {
+        total += data.amount;
+      }
+
+      // 格式化日期
+      const dateStr = data.createdAt ? new Date(data.createdAt.toDate()).toLocaleDateString('zh-TW', {
+        month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      }) : '剛才';
+
+      // 渲染列表
+      const li = document.createElement('li');
+      li.className = 'record-item';
+      li.innerHTML = `
+        <div class="item-info">
+          <span class="item-title">${data.desc}</span>
+          <span class="item-date">${dateStr}</span>
+        </div>
+        <div style="display: flex; align-items: center;">
+          <span class="item-amount ${data.type}">
+            ${data.type === 'expense' ? '-' : '+'}$${data.amount}
+          </span>
+          <button class="delete-btn" data-id="${id}">✕</button>
+        </div>
+      `;
+      recordList.appendChild(li);
+    });
+
+    // 更新結餘顯示
+    totalBalance.textContent = `$${total.toLocaleString()}`;
+    totalBalance.style.color = total >= 0 ? '#10b981' : '#ef4444';
+  });
+
+  // 2. 新增帳目
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const desc = document.getElementById('desc').value;
+    const amount = parseFloat(document.getElementById('amount').value);
+    const type = document.getElementById('type').value;
+
+    try {
+      await addDoc(recordsRef, {
+        desc,
+        amount,
+        type,
+        createdAt: new Date()
+      });
+      form.reset();
+    } catch (error) {
+      console.error("新增失敗:", error);
+      alert("新增失敗，請檢查網路連線或 Firebase 設定");
+    }
+  });
+
+  // 3. 刪除帳目
+  recordList.addEventListener('click', async (e) => {
+    if (e.target.classList.contains('delete-btn')) {
+      const id = e.target.getAttribute('data-id');
+      if (confirm('確定要刪除這筆紀錄嗎？')) {
+        await deleteDoc(doc(db, "records", id));
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
